@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  linux-mcp-server:
+    build: .
+    image: linux-mcp-server:latest
+    container_name: linux-mcp-server
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=INFO
+      - MAX_OUTPUT_SIZE=102400
+      - DEFAULT_TIMEOUT=30
+      # Uncomment to use Redis for distributed storage
+      # - REDIS_URL=redis://redis:6379/0
+    volumes:
+      # Mount logs directory
+      - ./logs:/app/logs
+      # Optional: Mount custom .env file
+      # - ./.env:/app/.env:ro
+    networks:
+      - mcp-network
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+  # Optional: Redis for distributed API Key storage
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: linux-mcp-redis
+  #   restart: unless-stopped
+  #   volumes:
+  #     - redis_data:/data
+  #   networks:
+  #     - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge
+
+# volumes:
+#   redis_data:

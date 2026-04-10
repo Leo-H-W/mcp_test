@@ -1,0 +1,27 @@
+[Unit]
+Description=Linux MCP Server
+After=network.target
+
+[Service]
+Type=simple
+User=mcpuser
+Group=mcpuser
+WorkingDirectory=/opt/linux-mcp-server
+Environment=PATH=/opt/linux-mcp-server/venv/bin
+EnvironmentFile=/opt/linux-mcp-server/.env
+ExecStart=/opt/linux-mcp-server/venv/bin/python server.py --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=linux-mcp
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/linux-mcp
+
+[Install]
+WantedBy=multi-user.target
